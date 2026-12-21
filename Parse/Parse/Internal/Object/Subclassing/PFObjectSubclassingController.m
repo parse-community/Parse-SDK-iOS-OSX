@@ -21,6 +21,19 @@
 #import "PFObjectSubclassInfo.h"
 #import "PFPropertyInfo_Private.h"
 #import "PFPropertyInfo_Runtime.h"
+#import "PFEventuallyPin.h"
+#import "PFPin.h"
+#import "PFRole.h"
+#import "PFSession.h"
+#import "PFUser.h"
+
+#if !TARGET_OS_WATCH
+#import "PFInstallation.h"
+#endif
+
+#if TARGET_OS_IOS || TARGET_OS_TV
+#import "PFProduct.h"
+#endif
 
 // CFNumber does not use number type 0, we take advantage of that here.
 #define kCFNumberTypeUnknown 0
@@ -135,6 +148,30 @@ static NSNumber *PFNumberCreateSafe(const char *typeEncoding, const void *bytes)
     for (NSBundle *bundle in bundles) {
         [self _registerSubclassesInLoadedBundle:bundle];
     }
+}
+
+- (void)registerBuiltInSubclasses {
+    // Every PFSubclassing class the bundle scan would find inside the SDK itself, the local
+    // datastore's internal ones included: `+[PFObject object]` falls back to a plain PFObject for
+    // an unregistered class, which would silently break PFPin's dynamic properties.
+    NSMutableArray<Class<PFSubclassing>> *classes = [NSMutableArray arrayWithObjects:
+                                                     [PFUser class],
+                                                     [PFSession class],
+                                                     [PFRole class],
+                                                     [PFPin class],
+                                                     [PFEventuallyPin class],
+                                                     nil];
+#if !TARGET_OS_WATCH
+    [classes addObject:[PFInstallation class]];
+#endif
+#if TARGET_OS_IOS || TARGET_OS_TV
+    [classes addObject:[PFProduct class]];
+#endif
+    pf_sync_with_throw(_registeredSubclassesAccessQueue, ^{
+        for (Class<PFSubclassing> kls in classes) {
+            [self _rawRegisterSubclass:kls];
+        }
+    });
 }
 
 - (void)registerSubclass:(Class<PFSubclassing>)kls {

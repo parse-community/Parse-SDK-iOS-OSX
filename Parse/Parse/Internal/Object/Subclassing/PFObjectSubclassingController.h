@@ -20,6 +20,12 @@
 
 - (void)scanForUnregisteredSubclasses:(BOOL)shouldSubscribe;
 
+/**
+ Registers the SDK's own `PFSubclassing` classes without scanning any bundle.
+ Used in place of `-scanForUnregisteredSubclasses:` when `Parse.automaticSubclassRegistrationEnabled` is `NO`.
+ */
+- (void)registerBuiltInSubclasses;
+
 - (Class<PFSubclassing>)subclassForParseClassName:(NSString *)parseClassName;
 - (void)registerSubclass:(Class<PFSubclassing>)kls;
 - (void)unregisterSubclass:(Class<PFSubclassing>)kls;

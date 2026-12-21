@@ -9,6 +9,8 @@
 
 #import "PFCoreManager.h"
 
+#import "Parse.h"
+
 #import "PFAssert.h"
 #import "PFCachedQueryController.h"
 #import "PFCloudCodeController.h"
@@ -245,7 +247,11 @@
     dispatch_sync(_controllerAccessQueue, ^{
         if (!self->_objectSubclassingController) {
             self->_objectSubclassingController = [[PFObjectSubclassingController alloc] init];
-            [self->_objectSubclassingController scanForUnregisteredSubclasses:YES];
+            if (Parse.isAutomaticSubclassRegistrationEnabled) {
+                [self->_objectSubclassingController scanForUnregisteredSubclasses:YES];
+            } else {
+                [self->_objectSubclassingController registerBuiltInSubclasses];
+            }
         }
         controller = self->_objectSubclassingController;
     });

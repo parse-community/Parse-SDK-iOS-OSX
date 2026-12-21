@@ -13,7 +13,13 @@
 
 #import "PFObjectPrivate.h"
 #import "PFObjectSubclassingController.h"
+#import "PFEventuallyPin.h"
+#import "PFInstallation.h"
+#import "PFPin.h"
+#import "PFRole.h"
+#import "PFSession.h"
 #import "PFUnitTestCase.h"
+#import "PFUser.h"
 #import "ParseUnitTests-Swift.h"
 
 @interface TestSubclass : PFObject<PFSubclassingSkipAutomaticRegistration>
@@ -122,6 +128,22 @@
 - (void)testConstructor {
     PFObjectSubclassingController *subclassingController = [[PFObjectSubclassingController alloc] init];
     XCTAssertNotNil(subclassingController);
+}
+
+- (void)testRegisterBuiltInSubclasses {
+    PFObjectSubclassingController *controller = [[PFObjectSubclassingController alloc] init];
+    [controller registerBuiltInSubclasses];
+
+    XCTAssertEqual([controller subclassForParseClassName:@"_User"], [PFUser class]);
+    XCTAssertEqual([controller subclassForParseClassName:@"_Session"], [PFSession class]);
+    XCTAssertEqual([controller subclassForParseClassName:@"_Role"], [PFRole class]);
+    XCTAssertEqual([controller subclassForParseClassName:@"_Pin"], [PFPin class]);
+    XCTAssertEqual([controller subclassForParseClassName:@"_EventuallyPin"], [PFEventuallyPin class]);
+#if !TARGET_OS_WATCH
+    XCTAssertEqual([controller subclassForParseClassName:@"_Installation"], [PFInstallation class]);
+#endif
+    // Nothing outside the SDK was registered: the bundle scan did not run.
+    XCTAssertNil([controller subclassForParseClassName:[TestSubclass parseClassName]]);
 }
 
 - (void)testRegister {

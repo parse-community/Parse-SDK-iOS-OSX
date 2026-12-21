@@ -155,6 +155,24 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly, class) BOOL isLocalDatastoreEnabled PF_TV_UNAVAILABLE;
 
 ///--------------------------------------
+#pragma mark - Subclass Registration
+///--------------------------------------
+
+/**
+ Whether the SDK scans every loaded bundle for `PFSubclassing` classes when it is initialized.
+
+ The scan walks `NSBundle.allFrameworks` and `NSBundle.allBundles` with `objc_copyClassNamesForImage`,
+ which on a large app can hold up initialization for a long time (minutes on an iOS simulator with
+ many images loaded). Set this to `NO` before `+initializeWithConfiguration:` to skip it. The SDK's
+ own subclasses (`PFUser`, `PFInstallation`, `PFSession`, `PFRole`, `PFProduct`) are still registered;
+ every subclass of your own must then be registered with `+[PFObject registerSubclass]` yourself,
+ before it is first used.
+
+ Defaults to `YES`.
+ */
+@property (nonatomic, assign, class, getter=isAutomaticSubclassRegistrationEnabled) BOOL automaticSubclassRegistrationEnabled;
+
+///--------------------------------------
 #pragma mark - Enabling Extensions Data Sharing
 ///--------------------------------------
 

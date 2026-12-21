@@ -39,6 +39,7 @@ NSString *const PFParseInitializeDidCompleteNotification = @"PFParseInitializeDi
 
 static ParseManager *currentParseManager_;
 static ParseClientConfiguration *currentParseConfiguration_;
+static BOOL automaticSubclassRegistrationEnabled_ = YES;
 
 + (void)initialize {
     if (self == [Parse class]) {
@@ -176,6 +177,20 @@ static ParseClientConfiguration *currentParseConfiguration_;
 
 + (void)_resetDataSharingIdentifiers {
     [currentParseConfiguration_ _resetDataSharingIdentifiers];
+}
+
+///--------------------------------------
+#pragma mark - Subclass Registration
+///--------------------------------------
+
++ (void)setAutomaticSubclassRegistrationEnabled:(BOOL)enabled {
+    PFConsistencyAssert(!currentParseManager_,
+                        @"'automaticSubclassRegistrationEnabled' must be set before 'initializeWithConfiguration:'");
+    automaticSubclassRegistrationEnabled_ = enabled;
+}
+
++ (BOOL)isAutomaticSubclassRegistrationEnabled {
+    return automaticSubclassRegistrationEnabled_;
 }
 
 ///--------------------------------------
